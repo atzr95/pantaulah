@@ -3,8 +3,8 @@
 import { useState, useRef, useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { subscribeFeedStatus, getFeedStatuses } from "@/lib/feed-status";
-import { scrollHorizontallyOnWheel } from "@/lib/ui/horizontal-scroll";
 import PillButton from "./pill-button";
+import ScrollStrip from "./scroll-strip";
 
 export interface CategoryConfig {
   key: string;
@@ -121,17 +121,14 @@ export default function TopBar({
         </button>
 
         {/* Category tabs — inline and horizontally scrollable on large screens */}
-        <div
-          className="hidden min-w-0 flex-1 overflow-x-auto overscroll-x-contain scrollbar-none 2xl:block"
-          onWheel={scrollHorizontallyOnWheel}
-        >
+        <ScrollStrip activeKey={selectedCategory} className="hidden flex-1 2xl:block">
           <div className="ml-auto flex w-max gap-1">
             <CategoryTabs
               selectedCategory={selectedCategory}
               onCategoryChange={onCategoryChange}
             />
           </div>
-        </div>
+        </ScrollStrip>
 
         {/* System status */}
         <div className="font-mono flex items-center gap-3 text-xs text-[var(--color-text-muted)] shrink-0">
@@ -244,15 +241,13 @@ export default function TopBar({
       </div>
 
       {/* Bottom row: Category tabs below 1536px */}
-      <div
-        className="flex 2xl:hidden gap-1 overflow-x-auto overscroll-x-contain touch-pan-x px-3 py-1.5 scrollbar-none"
-        onWheel={scrollHorizontallyOnWheel}
-        style={{ borderTop: "1px solid var(--color-border-faint)" }}
-      >
-        <CategoryTabs
-          selectedCategory={selectedCategory}
-          onCategoryChange={onCategoryChange}
-        />
+      <div className="2xl:hidden border-t border-[var(--color-border-faint)]">
+        <ScrollStrip activeKey={selectedCategory} className="flex gap-1 px-3 py-1.5">
+          <CategoryTabs
+            selectedCategory={selectedCategory}
+            onCategoryChange={onCategoryChange}
+          />
+        </ScrollStrip>
       </div>
     </div>
   );

@@ -4,6 +4,8 @@ import { useState, useCallback, useEffect } from "react";
 import { type GeoPermissibleObjects } from "d3-geo";
 import type { Feature, Geometry } from "geojson";
 import type { CurrentWeather } from "@/lib/data/weather-types";
+import Icon from "@/components/ui/icon";
+import { wmoIcon } from "@/lib/ui/weather-icons";
 import ResponsiveMapLayout, { useMapProjections } from "@/components/map/responsive-map-layout";
 
 interface StateProperties {
@@ -13,17 +15,6 @@ interface StateProperties {
 interface AllStatesData {
   states: Record<string, { locationName: string; current: CurrentWeather }>;
   fetchedAt: string;
-}
-
-function getWmoIcon(code: number): string {
-  if (code === 0) return "\u2600\uFE0F";
-  if (code <= 3) return "\u26C5";
-  if (code <= 49) return "\u{1F32B}\uFE0F";
-  if (code <= 59) return "\u{1F326}\uFE0F";
-  if (code <= 69) return "\u{1F327}\uFE0F";
-  if (code <= 79) return "\u2744\uFE0F";
-  if (code <= 84) return "\u{1F326}\uFE0F";
-  return "\u{1F329}\uFE0F";
 }
 
 function getWmoLabel(code: number): string {
@@ -89,15 +80,19 @@ export default function LiveWeatherMap({
   const [hoveredState, setHoveredState] = useState<string | null>(null);
   const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0 });
   const [data, setData] = useState<AllStatesData | null>(null);
+  const [failed, setFailed] = useState(false);
   const projections = useMapProjections();
 
   useEffect(() => {
     const fetchAll = async () => {
       try {
         const res = await fetch("/api/weather/current/all");
-        if (res.ok) setData(await res.json());
+        if (!res.ok) throw new Error(`Live weather: HTTP ${res.status}`);
+        setData(await res.json());
+        setFailed(false);
       } catch {
-        // keep previous
+        // Keep the previous readings; the legend stops claiming real-time
+        setFailed(true);
       }
     };
     fetchAll();
@@ -180,13 +175,7 @@ export default function LiveWeatherMap({
                 >
                   {c.temperature.toFixed(1)}°
                 </text>
-                <text
-                  x={lx} y={ly + 10} textAnchor="middle"
-                  fontSize={11} fill="var(--color-text-dim)"
-                  style={{ textShadow: "0 0 4px rgba(0,0,0,0.8)" }}
-                >
-                  {getWmoIcon(c.weatherCode)}
-                </text>
+                <Icon name={wmoIcon(c.weatherCode)} size={13} x={lx - 6.5} y={ly} stroke="var(--color-text)" />
               </g>
             );
           })}
@@ -201,7 +190,7 @@ export default function LiveWeatherMap({
       {!data && (
         <div className="absolute inset-0 flex items-center justify-center z-10">
           <div className="text-[var(--color-text-dim)] text-xs tracking-wider">
-            FETCHING LIVE DATA FROM OPEN-METEO...
+            {failed ? "LIVE TEMPERATURES UNAVAILABLE" : "FETCHING LIVE DATA FROM OPEN-METEO..."}
           </div>
         </div>
       )}
@@ -226,8 +215,8 @@ export default function LiveWeatherMap({
             {stateData ? (
               <div className="space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-[var(--color-text-dim)]">
-                    {getWmoIcon(stateData.current.weatherCode)} {getWmoLabel(stateData.current.weatherCode)}
+                  <span className="flex items-center gap-1.5 text-[var(--color-text-dim)]">
+                    <Icon name={wmoIcon(stateData.current.weatherCode)} /> {getWmoLabel(stateData.current.weatherCode)}
                   </span>
                   <span className="font-bold text-sm" style={{ color: getTempColor(stateData.current.temperature) }}>
                     {stateData.current.temperature.toFixed(1)}°C
@@ -267,21 +256,20 @@ export default function LiveWeatherMap({
         <div className="flex items-center gap-2"><div className="w-4 h-2.5 rounded-sm" style={{ background: "rgba(0, 180, 230, 0.25)" }} />{"\u2264"} 27°C</div>
         <div className="mt-2 pt-2 border-t border-[rgba(255,255,255,0.06)]">
           <div className="flex items-center gap-1.5">
-            <span className="inline-block w-1.5 h-1.5 rounded-full pulse-dot" style={{ background: "var(--color-green)" }} />
-            <span className="text-xs">OPEN-METEO (REAL-TIME)</span>
+            <span
+              className={`inline-block w-1.5 h-1.5 rounded-full ${data && !failed ? "pulse-dot" : ""}`}
+              style={{ background: failed ? "var(--color-amber)" : data ? "var(--color-green)" : "var(--color-text-dim)" }}
+            />
+            <span className="text-xs">OPEN-METEO {failed ? "(OFFLINE)" : data ? "(REAL-TIME)" : "(CONNECTING)"}</span>
           </div>
         </div>
       </div>
 
-      {/* Coordinates — desktop */}
-      <div className="absolute top-4 left-4 text-xs tracking-wider hidden lg:block" style={{ color: "var(--color-text-muted)" }}>
-        3.1390&deg;N 101.6869&deg;E
-      </div>
 
       {/* Last updated */}
       {data && (
         <div className="absolute bottom-5 right-5 text-xs text-[var(--color-text-dim)] hidden lg:block">
-          UPDATED: {new Date(data.fetchedAt).toLocaleTimeString("en-MY", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false })} MYT
+          UPDATED: {new Date(data.fetchedAt).toLocaleTimeString("en-MY", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false, timeZone: "Asia/Kuala_Lumpur" })} MYT
         </div>
       )}
     </>

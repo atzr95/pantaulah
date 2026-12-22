@@ -8,6 +8,8 @@ import LiveConditions from "./live-conditions";
 import RadarPanel from "./radar-panel";
 import WeatherSidebar from "./weather-sidebar";
 import BottomSheet from "@/components/ui/bottom-sheet";
+import Icon from "@/components/ui/icon";
+import ScrollStrip from "@/components/ui/scroll-strip";
 import PillButton from "@/components/ui/pill-button";
 import { PeekHeader } from "@/components/ui/side-panel";
 import { getFlagSrc } from "@/lib/data/states";
@@ -251,7 +253,7 @@ export default function WeatherView() {
                 borderBottom: "1px solid rgba(255, 149, 0, 0.2)",
               }}
             >
-              <span className="text-sm" aria-hidden="true">{"\u26A0\uFE0F"}</span>
+              <Icon name="warning" className="text-[var(--color-amber)]" />
               {activeWarningCount > 0 && (
                 <span className="text-xs tracking-wider text-[var(--color-amber)] font-bold">
                   {activeWarningCount} WARNING{activeWarningCount > 1 ? "S" : ""}
@@ -261,8 +263,8 @@ export default function WeatherView() {
                 <span className="text-[var(--color-text-dim)] opacity-30">|</span>
               )}
               {floodAlertCount > 0 && (
-                <span className="text-xs tracking-wider text-[var(--color-cyan)] font-bold">
-                  {"\uD83C\uDF0A"} {floodAlertCount} FLOOD ALERT{floodAlertCount > 1 ? "S" : ""}
+                <span className="flex items-center gap-1.5 text-xs tracking-wider text-[var(--color-cyan)] font-bold">
+                  <Icon name="waves" /> {floodAlertCount} FLOOD ALERT{floodAlertCount > 1 ? "S" : ""}
                 </span>
               )}
               <span className="text-xs text-[var(--color-text-dim)] hidden sm:inline">
@@ -279,9 +281,9 @@ export default function WeatherView() {
               borderBottom: "1px solid var(--color-border-faint)",
             }}
           >
-            <div className="flex flex-nowrap gap-1.5 px-3 pt-2 pb-1.5 overflow-x-auto scrollbar-none">
+            <ScrollStrip activeKey={activeTab} className="flex flex-nowrap gap-1.5 px-3 pt-2 pb-1.5">
               {tabButtons}
-            </div>
+            </ScrollStrip>
             {(dateButtons || airPills) && (
               <div className="flex gap-1.5 px-3 pb-2 overflow-x-auto scrollbar-none">
                 {dateButtons ?? airPills}
@@ -388,7 +390,9 @@ export default function WeatherView() {
           )}
         </div>
 
-        <span className="text-[var(--color-text-dim)] opacity-30">|</span>
+        {(data.earthquakes.length > 0 || data.airQuality.readings.length > 0) && (
+          <span className="text-[var(--color-text-dim)] opacity-30">|</span>
+        )}
 
         {/* Latest earthquake */}
         {data.earthquakes.length > 0 && (
@@ -399,7 +403,9 @@ export default function WeatherView() {
                 M{data.earthquakes[0].magnitude} — {data.earthquakes[0].location}
               </span>
             </div>
-            <span className="text-[var(--color-text-dim)] opacity-30">|</span>
+            {data.airQuality.readings.length > 0 && (
+              <span className="text-[var(--color-text-dim)] opacity-30">|</span>
+            )}
           </>
         )}
 
@@ -430,6 +436,7 @@ export default function WeatherView() {
             hour: "2-digit",
             minute: "2-digit",
             hour12: false,
+            timeZone: "Asia/Kuala_Lumpur",
           })}{" "}
           MYT
         </div>

@@ -89,7 +89,7 @@ export const LabelLayer = memo(function LabelLayer({ features, pathGen, selected
             key={l.name}
             x={l.x}
             y={l.y}
-            fill={on ? "var(--color-cyan)" : value ? "var(--color-text)" : "rgba(233, 241, 245, 0.55)"}
+            fill={on ? "var(--color-cyan)" : value ? "var(--color-text)" : "rgba(233, 241, 245, 0.8)"}
             fontWeight={on ? 700 : 500}
             style={{ paintOrder: "stroke", stroke: "rgba(7, 16, 21, 0.85)", strokeWidth: 3 }}
           >

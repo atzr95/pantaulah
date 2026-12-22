@@ -25,6 +25,10 @@ describe("formatGdp", () => {
     expect(formatGdp(384200)).toBe("RM 384.2B");
   });
 
+  it("groups thousands of billions", () => {
+    expect(formatGdp(1693700)).toBe("RM 1,693.7B");
+  });
+
   it("formats millions", () => {
     expect(formatGdp(500)).toBe("RM 500.0M");
   });

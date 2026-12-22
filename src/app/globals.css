@@ -6,6 +6,8 @@
 }
 
 :root {
+  /* Native controls (checkboxes, scrollbars) follow the dark surface */
+  color-scheme: dark;
   --color-bg: #071015;
   --color-bg-panel: #0d181e;
   --color-bg-card: #132129;
@@ -136,6 +138,24 @@ input:focus-visible,
 }
 .scrollbar-none::-webkit-scrollbar {
   display: none;
+}
+
+/* Fade the edge of a pill row that has more to scroll to (ScrollStrip sets the attributes) */
+.scroll-strip {
+  --fade-start: 0px;
+  --fade-end: 0px;
+}
+.scroll-strip[data-more-start] { --fade-start: 32px; }
+.scroll-strip[data-more-end] { --fade-end: 32px; }
+.scroll-strip[data-more-start],
+.scroll-strip[data-more-end] {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade-start),
+    #000 calc(100% - var(--fade-end)),
+    transparent
+  );
 }
 
 /* Ticker scroll */

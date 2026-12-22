@@ -3,23 +3,34 @@
 import { useState, useRef, useEffect, useCallback, useId } from "react";
 import { createPortal } from "react-dom";
 import type { SparklinePoint } from "@/lib/data/types";
+import type { TrendTone } from "@/lib/data/choropleth";
 import { tweenValue } from "@/lib/utils/format";
 
 interface MetricCardProps {
   label: string;
   value: string;
   change?: string;
+  /** Colors the change by meaning (good/bad), not by direction; the arrow carries direction */
+  tone?: TrendTone;
   isAlert?: boolean;
   sparklineData?: SparklinePoint[];
   sparklineColor?: string;
   description?: string;
   /** Vintage tag (e.g. "(2022)") shown when the displayed value is from an older year */
   vintage?: string;
-  /** Rank among states (e.g. "#3/16"), shown top-right when a state is selected */
+  /** Rank among states (e.g. "#3/16"), shown when a state is selected */
   rank?: string;
   /** Full-width focus card for the active metric: bigger number, taller sparkline, description inline */
   hero?: boolean;
+  /** Span both grid columns, so an odd last card leaves no empty cell */
+  wide?: boolean;
 }
+
+const TONE_COLORS: Record<TrendTone, string> = {
+  good: "var(--color-green)",
+  bad: "var(--color-red)",
+  neutral: "var(--color-text-muted)",
+};
 
 /** Rolls the first number in a formatted value from its previous value to the new one (400ms, ease-out) */
 function AnimatedValue({ text }: { text: string }) {
@@ -119,6 +130,7 @@ export default function MetricCard({
   label,
   value,
   change,
+  tone = "neutral",
   isAlert = false,
   sparklineData,
   sparklineColor = "rgba(var(--color-cyan-rgb), 0.4)",
@@ -126,18 +138,23 @@ export default function MetricCard({
   vintage,
   rank,
   hero = false,
+  wide = false,
 }: MetricCardProps) {
   const [showTooltip, setShowTooltip] = useState(false);
   const iconRef = useRef<HTMLButtonElement>(null);
-  const changeIsNegative = change?.startsWith("-") || change?.includes("down");
-  const changeColor = isAlert
-    ? "var(--color-red)"
-    : changeIsNegative
-      ? "var(--color-red)"
-      : "var(--color-green)";
+  const changeIsNegative = change?.startsWith("-");
+  const rankTag = rank && (
+    <span
+      title="Ranked from the highest value"
+      className="ml-auto text-xs font-mono font-normal tracking-[0.04em] text-[var(--color-cyan)] shrink-0"
+    >
+      {rank}
+      {hero && " HIGHEST"}
+    </span>
+  );
 
   return (
-    <div className={`min-w-0 bg-[var(--color-bg-panel)] p-4 relative ${hero ? "col-span-2 border-l-2 border-[var(--color-cyan)]" : ""}`}>
+    <div className={`min-w-0 bg-[var(--color-bg-panel)] p-4 relative ${hero ? "col-span-2 border-l-2 border-[var(--color-cyan)]" : wide ? "col-span-2" : ""}`}>
       <div
         className="text-xs font-semibold tracking-[0.06em] text-[var(--color-text-muted)] mb-2 flex items-center gap-1.5"
       >
@@ -162,25 +179,27 @@ export default function MetricCard({
             {showTooltip && <MetricTooltip description={description} anchorRef={iconRef} />}
           </button>
         )}
-        {rank && (
-          <span className="ml-auto text-xs font-mono font-normal tracking-[0.04em] text-[var(--color-cyan)] shrink-0">
-            {rank}
-          </span>
-        )}
+        {(hero || wide) && rankTag}
       </div>
       <div
-        className={`font-mono font-bold tracking-[-0.025em] whitespace-nowrap ${hero ? "text-3xl 2xl:text-4xl" : "text-lg 2xl:text-xl"} ${isAlert ? "text-[var(--color-amber)]" : "text-[var(--color-text-bright)]"}`}
+        className={`font-mono font-bold tracking-[-0.025em] ${hero ? "text-3xl 2xl:text-4xl" : "text-lg 2xl:text-xl"} ${isAlert ? "text-[var(--color-amber)]" : "text-[var(--color-text-bright)]"}`}
       >
-        <AnimatedValue text={value} />
+        <span className="whitespace-nowrap"><AnimatedValue text={value} /></span>
         {vintage && (
-          <span className="block text-xs font-normal tracking-[0.04em] text-[var(--color-text-dim)] sm:ml-1.5 sm:inline">
+          <span className="block whitespace-nowrap text-xs font-normal tracking-[0.04em] text-[var(--color-text-dim)] sm:ml-1.5 sm:inline">
             {vintage}
           </span>
         )}
       </div>
-      {change && (
-        <div className="font-mono text-xs mt-1" style={{ color: changeColor }}>
-          <span aria-hidden="true">{changeIsNegative ? "▼" : "▲"}</span> {change}
+      {/* Half-width cards show the rank here: long labels leave no room for it in the header */}
+      {(change || (rank && !hero && !wide)) && (
+        <div className="font-mono text-xs mt-1 flex items-baseline gap-2">
+          {change && (
+            <span style={{ color: TONE_COLORS[tone] }}>
+              <span aria-hidden="true">{changeIsNegative ? "▼" : "▲"}</span> {change}
+            </span>
+          )}
+          {!hero && !wide && rankTag}
         </div>
       )}
       {sparklineData && sparklineData.length >= 3 && (

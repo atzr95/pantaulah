@@ -186,10 +186,12 @@ function contradicted(river: RiverStation, all: RiverStation[], silent: SilentSe
   const { level, threshold } = river;
   if (river.status === "Normal" || river.status === "Unknown" || threshold === null) return false;
   return (
-    // It reads about the same height, reports Normal, and has a limit above this reading.
+    // It reports Normal, has a limit above this reading, and reads about the same height. Allow a
+    // wider gap when even its Normal height is far above this sensor's limit: that limit is wrong.
     all.some((other) =>
       sameSpot(other, river) && other.status === "Normal" &&
-      Math.abs(other.level - level) <= 1 && other.threshold !== null && other.threshold > level) ||
+      other.threshold !== null && other.threshold > level &&
+      Math.abs(other.level - level) <= (other.level - threshold > 3 ? 3 : 1)) ||
     // It has no reading to compare, so its limit must sit just above this reading,
     // and this sensor's own limit must be far below it.
     silent.some((other) =>

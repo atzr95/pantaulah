@@ -206,6 +206,10 @@ describe("Malaysia environment sources", () => {
     const twin = { ...base, a: "2", b: "Sg. Buloh", c: "3.196527", d: "101.548777", m: "18.49", n: "Normal", o: "22" };
     const status = (...rows: object[]) => parseLegacyRivers(rows, now)[0].status;
     expect(status(base, twin)).toBe("Unknown");
+    // The two sensors drift apart by a little more than a metre
+    expect(status({ ...base, m: "19.43" }, { ...twin, m: "18.41" })).toBe("Unknown");
+    // A plausible limit gets no extra room
+    expect(status({ ...base, o: "19" }, { ...twin, m: "18.3" })).toBe("Danger");
     // No second sensor, one far away, one on a different height scale, or one whose own limit is passed: keep it.
     expect(status(base)).toBe("Danger");
     expect(status(base, { ...twin, c: "3.25" })).toBe("Danger");

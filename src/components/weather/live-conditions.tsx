@@ -24,9 +24,12 @@ function getWindDirection(deg: number): string {
 }
 
 function getUvLabel(uv: number): { label: string; color: string } {
-  if (uv <= 2) return { label: "LOW", color: "var(--color-green)" };
-  if (uv <= 5) return { label: "MOD", color: "var(--color-amber)" };
-  if (uv <= 7) return { label: "HIGH", color: "var(--color-amber)" };
+  // WHO bands, which apply to the rounded index
+  const index = Math.round(uv);
+  if (index <= 2) return { label: "LOW", color: "var(--color-green)" };
+  if (index <= 5) return { label: "MOD", color: "var(--color-amber)" };
+  if (index <= 7) return { label: "HIGH", color: "var(--color-amber)" };
+  if (index <= 10) return { label: "VERY HIGH", color: "var(--color-red)" };
   return { label: "EXTREME", color: "var(--color-red)" };
 }
 

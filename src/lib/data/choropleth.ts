@@ -92,6 +92,25 @@ export const NATIONAL_ECONOMY_INDICATORS: NationalIndicatorConfig[] = [
   { key: "epfDividend", label: "EPF DIVIDEND", colorHue: "cyan", changeSuffix: "YoY", description: "Annual dividend rate declared by the Employees Provident Fund (KWSP) for conventional savings." },
 ];
 
+/** Metrics where a rise or fall is neither good nor bad in itself */
+const NEUTRAL_TREND_METRICS = new Set([
+  "population", "birthRate", "tfr", "imports", "schools", "enrolment",
+  "vehicleReg", "motorcycleReg",
+  "electricityConsumption", "waterConsumption", "waterProduction",
+]);
+
+export type TrendTone = "good" | "bad" | "neutral";
+
+/**
+ * Whether a change is an improvement. Concern (amber) metrics improve when they
+ * fall, so rising crime is never shown as good news. Changes that display as
+ * 0.0 are neutral.
+ */
+export function getTrendTone(key: string, colorHue: "cyan" | "amber", change: number): TrendTone {
+  if (NEUTRAL_TREND_METRICS.has(key) || Math.abs(change) < 0.05) return "neutral";
+  return (change > 0) === (colorHue === "cyan") ? "good" : "bad";
+}
+
 export interface RankScale {
   /** Per-state position on the ramp, 0 = lowest value, 1 = highest. Ties share a position. */
   t: Record<string, number>;

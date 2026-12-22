@@ -14,14 +14,15 @@ import CCTVViewer from "./cctv-viewer";
 import { SidePanel, PanelHeader, PeekHeader } from "@/components/ui/side-panel";
 import type { CacheData, SparklinePoint } from "@/lib/data/types";
 import {
-  formatPopulationCompact,
   formatChange,
   formatMetricValue,
   formatVintage,
   resolveLatestYear,
 } from "@/lib/utils/format";
 import { MALAYSIA_STATES, getFlagSrc } from "@/lib/data/states";
-import { CATEGORY_METRICS, NATIONAL_ECONOMY_INDICATORS, getMetricValues } from "@/lib/data/choropleth";
+import { CATEGORY_METRICS, NATIONAL_ECONOMY_INDICATORS, getMetricValues, getTrendTone } from "@/lib/data/choropleth";
+
+const POPULATION_METRIC = CATEGORY_METRICS.economy.find((m) => m.key === "population")!;
 
 interface StateBriefProps {
   data: CacheData;
@@ -124,7 +125,7 @@ function getChangeUnit(key: string): "%" | "pp" {
 }
 
 /** Shared hook for StateBrief data */
-function useStateBriefData(data: CacheData, selectedState: string | null, selectedYear: number) {
+function useStateBriefData(data: CacheData, selectedState: string | null) {
   const stateInfo = useMemo(
     () =>
       selectedState
@@ -141,7 +142,6 @@ function useStateBriefData(data: CacheData, selectedState: string | null, select
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const years = useMemo(() => (stateData as any)?.years, [stateData]);
 
-  const populationResolved = useMemo(() => getMetricResolved(years, "population", selectedYear), [years, selectedYear]);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const nationalYears = useMemo(() => (data.national as any)?.years, [data]);
@@ -154,17 +154,16 @@ function useStateBriefData(data: CacheData, selectedState: string | null, select
     : "Capital: Kuala Lumpur";
   const flagSrc = getFlagSrc(selectedState);
 
-  return { stateInfo, years, populationResolved, nationalYears, displayName, subtitle, flagSrc };
+  return { stateInfo, years, nationalYears, displayName, subtitle, flagSrc };
 }
 
 /** Mobile peek header — shows flag + name + active metric */
 export function StateBriefPeek({
   data,
   selectedState,
-  selectedYear,
   selectedCategory,
 }: StateBriefProps) {
-  const { displayName, flagSrc } = useStateBriefData(data, selectedState, selectedYear);
+  const { displayName, flagSrc } = useStateBriefData(data, selectedState);
 
   return (
     <PeekHeader
@@ -185,7 +184,7 @@ export function StateBriefContent({
   selectedMetric,
   onStateSelect,
 }: StateBriefProps) {
-  const { years, populationResolved, nationalYears } = useStateBriefData(data, selectedState, selectedYear);
+  const { years, nationalYears } = useStateBriefData(data, selectedState);
   const allMetrics = (CATEGORY_METRICS[selectedCategory] ?? []).filter((metric) => metric.key !== "foodPrice");
   // National view drops state-only metrics (no Malaysia figure in any year) instead of showing "—".
   const categoryMetrics = selectedState
@@ -194,6 +193,14 @@ export function StateBriefContent({
   // From the full list, so a state-only metric still gets its state ranking in national view.
   const activeConfig = allMetrics.find((m) => m.key === selectedMetric);
   const activeStateOnly = activeConfig && !categoryMetrics.includes(activeConfig);
+
+  // Active metric first, population always last as context
+  const cards = [
+    ...categoryMetrics.filter((m) => m.key === selectedMetric),
+    ...categoryMetrics.filter((m) => m.key !== selectedMetric),
+  ];
+  if (!cards.some((m) => m.key === "population")) cards.push(POPULATION_METRIC);
+  const pairedCount = cards.filter((m) => m.key !== selectedMetric).length;
 
   const gdpPanel = useMemo(
     () =>
@@ -319,7 +326,7 @@ export function StateBriefContent({
         )}
 
         {/* Active metric leads as a full-width hero; the rest follow in pairs */}
-        {[...categoryMetrics].sort((a, b) => Number(b.key === selectedMetric) - Number(a.key === selectedMetric)).map((config) => {
+        {cards.map((config, i) => {
           const resolved = getMetricResolved(years, config.key, selectedYear);
           const m = resolved?.value;
           const spark = getSparkline(years, config.key, resolved?.year ?? selectedYear);
@@ -327,9 +334,11 @@ export function StateBriefContent({
             <MetricCard
               key={config.key}
               hero={config.key === selectedMetric}
+              wide={i === cards.length - 1 && pairedCount % 2 === 1}
               label={config.label}
               value={formatMetricValue(config.key, m?.value)}
               change={m?.change != null ? formatChange(m.change, getChangeSuffix(config.key), getChangeUnit(config.key)) : undefined}
+              tone={m?.change != null ? getTrendTone(config.key, config.colorHue, m.change) : undefined}
               isAlert={config.colorHue === "amber" && (m?.change ?? 0) > 5}
               sparklineData={spark}
               sparklineColor={config.colorHue === "amber" ? "rgba(255, 149, 0, 0.4)" : "rgba(var(--color-cyan-rgb), 0.4)"}
@@ -339,34 +348,6 @@ export function StateBriefContent({
             />
           );
         })}
-
-        {/* Always show population as context row (skip if economy category already includes it) */}
-        {!categoryMetrics.some((m) => m.key === "population") && (
-          <div className="col-span-2 min-w-0 bg-[var(--color-bg-panel)] p-4">
-            <div className="text-xs tracking-[0.08em] text-[var(--color-text-muted)] mb-1.5">
-              POPULATION
-            </div>
-            <div className="font-mono text-lg 2xl:text-xl font-bold text-[var(--color-text-bright)] whitespace-nowrap">
-              {formatPopulationCompact(populationResolved?.value.value)}
-              {populationResolved && populationResolved.year !== selectedYear && (
-                <span className="block text-xs font-normal tracking-[0.04em] text-[var(--color-text-dim)] sm:ml-1.5 sm:inline">
-                  {formatVintage(populationResolved.year)}
-                </span>
-              )}
-            </div>
-            {populationResolved?.value.change != null && (
-              <div
-                className="text-xs mt-0.5"
-                style={{
-                  color: populationResolved.value.change >= 0 ? "var(--color-green)" : "var(--color-red)",
-                }}
-              >
-                <span aria-hidden="true">{populationResolved.value.change >= 0 ? "▲" : "▼"}</span>{" "}
-                {formatChange(populationResolved.value.change, "YoY")}
-              </div>
-            )}
-          </div>
-        )}
       </div>
 
       {/* GDP Sector Breakdown (shown when GDP is selected) */}
@@ -456,16 +437,18 @@ export function StateBriefContent({
             className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-px overflow-hidden"
             style={{ background: "var(--color-border-faint)", padding: 1 }}
           >
-            {NATIONAL_ECONOMY_INDICATORS.map((ind) => {
+            {NATIONAL_ECONOMY_INDICATORS.map((ind, i) => {
               const resolved = getMetricResolved(nationalYears, ind.key, selectedYear);
               const m = resolved?.value;
               const spark = getSparkline(nationalYears, ind.key, resolved?.year ?? selectedYear);
               return (
                 <MetricCard
                   key={ind.key}
+                  wide={i === NATIONAL_ECONOMY_INDICATORS.length - 1 && i % 2 === 0}
                   label={ind.label}
                   value={formatMetricValue(ind.key, m?.value)}
                   change={m?.change != null ? formatChange(m.change, ind.changeSuffix, getChangeUnit(ind.key)) : undefined}
+                  tone={m?.change != null ? getTrendTone(ind.key, ind.colorHue, m.change) : undefined}
                   isAlert={ind.colorHue === "amber" && (m?.change ?? 0) > 5}
                   sparklineData={spark}
                   sparklineColor={ind.colorHue === "amber" ? "rgba(255, 149, 0, 0.4)" : "rgba(var(--color-cyan-rgb), 0.4)"}
@@ -497,7 +480,7 @@ export default function StateBrief({
   selectedMetric,
   onStateSelect,
 }: StateBriefProps) {
-  const { displayName, subtitle, flagSrc } = useStateBriefData(data, selectedState, selectedYear);
+  const { displayName, subtitle, flagSrc } = useStateBriefData(data, selectedState);
   const categoryLabel = selectedCategory.toUpperCase();
 
   return (

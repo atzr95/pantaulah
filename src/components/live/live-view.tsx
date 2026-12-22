@@ -207,7 +207,7 @@ export default function LiveView() {
     onToggle={() => setFollowKey(followKey ? null : `${liveSelection.data.feed}::${liveSelection.data.id}`)} />;
 
   const radarTime = radar?.frames[radarIndex]?.time;
-  const radarLabel = radarTime ? new Date(radarTime * 1000).toLocaleTimeString("en-MY", { hour: "2-digit", minute: "2-digit", hour12: false }) : "--:--";
+  const radarLabel = radarTime ? new Date(radarTime * 1000).toLocaleTimeString("en-MY", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Kuala_Lumpur" }) : "--:--";
 
   return (
     <div className="flex-1 min-h-0 relative flex flex-col">

@@ -16,7 +16,7 @@ import BottomSheet from "@/components/ui/bottom-sheet";
 import type { MetricKey, CacheData } from "@/lib/data/types";
 import { CATEGORY_METRICS } from "@/lib/data/choropleth";
 import { rebuildNational } from "@/lib/data/national";
-import { scrollHorizontallyOnWheel } from "@/lib/ui/horizontal-scroll";
+import ScrollStrip from "@/components/ui/scroll-strip";
 
 const MalaysiaMap = dynamic(() => import("@/components/map/malaysia-map"), {
   ssr: false,
@@ -439,16 +439,13 @@ function Home() {
                   borderBottom: "1px solid var(--color-border-faint)",
                 }}
               >
-                <div
-                  className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto overscroll-x-contain touch-pan-x scrollbar-none"
-                  onWheel={scrollHorizontallyOnWheel}
-                >
+                <ScrollStrip activeKey={selectedMetric} className="flex flex-1 gap-1.5">
                   <MetricToggles
                     selectedCategory={selectedCategory}
                     selectedMetric={selectedMetric}
                     onMetricChange={handleMetricChange}
                   />
-                </div>
+                </ScrollStrip>
                 <div className="text-xs font-bold tracking-[0.08em] text-[var(--color-cyan)] shrink-0 pl-1">
                   {selectedYear}
                 </div>
@@ -485,16 +482,13 @@ function Home() {
 
               {/* Desktop: metric toggles overlay */}
               <div className="absolute top-4 right-4 z-10 hidden lg:flex flex-col items-end gap-1.5 max-w-[70%]">
-                <div
-                  className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain scrollbar-none"
-                  onWheel={scrollHorizontallyOnWheel}
-                >
+                <ScrollStrip activeKey={selectedMetric} className="max-w-full">
                   <MetricToggles
                     selectedCategory={selectedCategory}
                     selectedMetric={selectedMetric}
                     onMetricChange={handleMetricChange}
                   />
-                </div>
+                </ScrollStrip>
                 <div className="text-sm font-bold tracking-[0.08em] text-[var(--color-cyan)] pr-1">
                   {selectedYear}
                 </div>

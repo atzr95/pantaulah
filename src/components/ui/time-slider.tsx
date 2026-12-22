@@ -135,11 +135,8 @@ export default function TimeSlider({
       </div>
 
       {/* Slider row */}
-      <div className="flex items-center gap-2 lg:gap-3">
-        <span className="text-xs tracking-wider text-[var(--color-text-dim)] shrink-0 w-[22px] text-right hidden lg:inline">
-          {dataYears[0]}
-        </span>
-        <div className="relative flex-1 h-6 flex items-center">
+      <div>
+        <div className="relative h-6 flex items-center">
           {/* Visual track — input itself is taller for an easier grab */}
           <div
             className="absolute inset-x-0 h-1 pointer-events-none"
@@ -178,19 +175,13 @@ export default function TimeSlider({
             }
           `}</style>
         </div>
-        <span className="text-xs tracking-wider text-[var(--color-text-dim)] shrink-0 hidden lg:inline">
-          {dataYears[dataYears.length - 1]}
-        </span>
       </div>
 
       {/* Year labels row — below slider (desktop only, too dense for mobile).
-          Invisible copies of the end-year labels keep this row aligned with the
-          track above, whatever the font metrics. */}
-      <div className="hidden lg:flex items-center gap-3">
-        <span className="text-xs tracking-wider shrink-0 w-[22px] invisible" aria-hidden="true">
-          {dataYears[0]}
-        </span>
-        <div ref={labelRowRef} className="relative h-4 flex-1">
+          Inset by half the thumb (7px) so each label sits under its thumb stop;
+          the first label lines up with the track's left edge instead. */}
+      <div className="hidden lg:block px-[7px]">
+        <div ref={labelRowRef} className="relative h-4">
           {dataYears.map((y, i) => {
             const isSelected = y === displayYear;
             const leftPct = maxIdx > 0 ? (i / maxIdx) * 100 : 50;
@@ -215,7 +206,7 @@ export default function TimeSlider({
                 {showLabel && (
                   <button
                     onClick={() => selectYear(i)}
-                    className="absolute -translate-x-1/2 text-xs tracking-wider transition-all cursor-pointer px-1.5 py-1 -top-1"
+                    className={`absolute text-xs tracking-wider transition-all cursor-pointer px-1.5 py-1 -top-1 ${isFirst && !isLast ? "-ml-[13px]" : "-translate-x-1/2"}`}
                     style={{
                       left: `${leftPct}%`,
                       color: isSelected ? "var(--color-cyan)" : "var(--color-text-dim)",
@@ -229,35 +220,27 @@ export default function TimeSlider({
             );
           })}
         </div>
-        <span className="text-xs tracking-wider shrink-0 invisible" aria-hidden="true">
-          {dataYears[dataYears.length - 1]}
-        </span>
       </div>
 
       {/* Coverage badge */}
-      <div className="hidden lg:flex items-center gap-3">
-        <span className="text-xs tracking-wider shrink-0 w-[22px] invisible" aria-hidden="true">
-          {dataYears[0]}
+      <div className="hidden lg:flex items-center gap-2">
+        <span
+          className="text-xs tracking-wider"
+          style={{
+            color: coverageRatio >= 0.8
+              ? "var(--color-green)"
+              : coverageRatio > 0
+                ? "var(--color-amber)"
+                : "var(--color-red)",
+          }}
+        >
+          {statesWithData}/{totalStates} STATES
         </span>
-        <div className="flex items-center gap-2">
-          <span
-            className="text-xs tracking-wider"
-            style={{
-              color: coverageRatio >= 0.8
-                ? "var(--color-green)"
-                : coverageRatio > 0
-                  ? "var(--color-amber)"
-                  : "var(--color-red)",
-            }}
-          >
-            {statesWithData}/{totalStates} STATES
+        {coverageRatio > 0 && coverageRatio < 0.5 && (
+          <span className="text-xs tracking-wider text-[var(--color-amber)]">
+            PARTIAL COVERAGE
           </span>
-          {coverageRatio > 0 && coverageRatio < 0.5 && (
-            <span className="text-xs tracking-wider text-[var(--color-amber)]">
-              PARTIAL COVERAGE
-            </span>
-          )}
-        </div>
+        )}
       </div>
     </div>
   );

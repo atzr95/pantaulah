@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   computeRankScale,
   getRampColor,
+  getTrendTone,
 } from "@/lib/data/choropleth";
 
 describe("computeRankScale", () => {
@@ -32,5 +33,22 @@ describe("getRampColor", () => {
       expect(getRampColor(undefined, hue)).not.toBe(getRampColor(0, hue));
       expect(getRampColor(undefined, hue)).not.toBe(getRampColor(1, hue));
     }
+  });
+});
+
+describe("getTrendTone", () => {
+  it("treats a rise in a concern metric as bad and a fall as good", () => {
+    expect(getTrendTone("crime", "amber", 3.2)).toBe("bad");
+    expect(getTrendTone("unemployment", "amber", -0.2)).toBe("good");
+  });
+
+  it("treats a rise in a regular metric as good and a fall as bad", () => {
+    expect(getTrendTone("gdp", "cyan", 5.4)).toBe("good");
+    expect(getTrendTone("bedsPerCapita", "cyan", -0.1)).toBe("bad");
+  });
+
+  it("does not judge neutral metrics or changes that round to zero", () => {
+    expect(getTrendTone("population", "cyan", 0.5)).toBe("neutral");
+    expect(getTrendTone("deathRate", "amber", 0.01)).toBe("neutral");
   });
 });

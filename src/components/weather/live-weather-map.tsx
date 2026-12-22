@@ -89,15 +89,19 @@ export default function LiveWeatherMap({
   const [hoveredState, setHoveredState] = useState<string | null>(null);
   const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0 });
   const [data, setData] = useState<AllStatesData | null>(null);
+  const [failed, setFailed] = useState(false);
   const projections = useMapProjections();
 
   useEffect(() => {
     const fetchAll = async () => {
       try {
         const res = await fetch("/api/weather/current/all");
-        if (res.ok) setData(await res.json());
+        if (!res.ok) throw new Error(`Live weather: HTTP ${res.status}`);
+        setData(await res.json());
+        setFailed(false);
       } catch {
-        // keep previous
+        // Keep the previous readings; the legend stops claiming real-time
+        setFailed(true);
       }
     };
     fetchAll();
@@ -201,7 +205,7 @@ export default function LiveWeatherMap({
       {!data && (
         <div className="absolute inset-0 flex items-center justify-center z-10">
           <div className="text-[var(--color-text-dim)] text-xs tracking-wider">
-            FETCHING LIVE DATA FROM OPEN-METEO...
+            {failed ? "LIVE TEMPERATURES UNAVAILABLE" : "FETCHING LIVE DATA FROM OPEN-METEO..."}
           </div>
         </div>
       )}
@@ -267,8 +271,11 @@ export default function LiveWeatherMap({
         <div className="flex items-center gap-2"><div className="w-4 h-2.5 rounded-sm" style={{ background: "rgba(0, 180, 230, 0.25)" }} />{"\u2264"} 27°C</div>
         <div className="mt-2 pt-2 border-t border-[rgba(255,255,255,0.06)]">
           <div className="flex items-center gap-1.5">
-            <span className="inline-block w-1.5 h-1.5 rounded-full pulse-dot" style={{ background: "var(--color-green)" }} />
-            <span className="text-xs">OPEN-METEO (REAL-TIME)</span>
+            <span
+              className={`inline-block w-1.5 h-1.5 rounded-full ${data && !failed ? "pulse-dot" : ""}`}
+              style={{ background: failed ? "var(--color-amber)" : data ? "var(--color-green)" : "var(--color-text-dim)" }}
+            />
+            <span className="text-xs">OPEN-METEO {failed ? "(OFFLINE)" : data ? "(REAL-TIME)" : "(CONNECTING)"}</span>
           </div>
         </div>
       </div>
@@ -281,7 +288,7 @@ export default function LiveWeatherMap({
       {/* Last updated */}
       {data && (
         <div className="absolute bottom-5 right-5 text-xs text-[var(--color-text-dim)] hidden lg:block">
-          UPDATED: {new Date(data.fetchedAt).toLocaleTimeString("en-MY", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false })} MYT
+          UPDATED: {new Date(data.fetchedAt).toLocaleTimeString("en-MY", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false, timeZone: "Asia/Kuala_Lumpur" })} MYT
         </div>
       )}
     </>

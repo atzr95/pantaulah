@@ -10,10 +10,12 @@ export function formatPopulationCompact(thousands: number | undefined): string {
   return `${Math.round(thousands)}K`;
 }
 
-/** Format GDP (input is RM millions from API) → "RM 384.2B" or "RM 51.8B" */
+/** Format GDP (input is RM millions from API) → "RM 384.2B" or "RM 1,693.7B" */
 export function formatGdp(millions: number | undefined): string {
   if (millions == null) return "—";
-  if (millions >= 1000) return `RM ${(millions / 1000).toFixed(1)}B`;
+  if (millions >= 1000) {
+    return `RM ${(millions / 1000).toLocaleString("en-MY", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}B`;
+  }
   return `RM ${millions.toFixed(1)}M`;
 }
 

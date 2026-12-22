@@ -23,7 +23,7 @@ import type { FoodPriceCache } from "@/lib/data/food-prices";
 import foodCache from "@/lib/data/cache/food-prices.json";
 import { getFlagSrc } from "@/lib/data/states";
 import { useNow } from "@/lib/hooks/use-now";
-import { scrollHorizontallyOnWheel } from "@/lib/ui/horizontal-scroll";
+import ScrollStrip from "@/components/ui/scroll-strip";
 
 const prices = foodCache as FoodPriceCache;
 
@@ -159,17 +159,17 @@ export default function FoodPricesView({
   );
   return (
     <div className="flex flex-col flex-1 min-h-0 min-w-0">
-      <div className="overflow-x-auto shrink-0 p-2 border-b border-[var(--color-border)]">
-        <MetricToggles
-          selectedCategory="economy"
-          selectedMetric="foodPrice"
-          onMetricChange={onMetricChange}
-        />
+      <div className="shrink-0 border-b border-[var(--color-border)]">
+        <ScrollStrip activeKey="foodPrice" className="p-2">
+          <MetricToggles
+            selectedCategory="economy"
+            selectedMetric="foodPrice"
+            onMetricChange={onMetricChange}
+          />
+        </ScrollStrip>
       </div>
-      <div
-        onWheel={scrollHorizontallyOnWheel}
-        className="flex gap-2 p-2 overflow-x-auto shrink-0 border-b border-[var(--color-border)]"
-      >
+      <div className="shrink-0 border-b border-[var(--color-border)]">
+        <ScrollStrip activeKey={String(itemCode)} className="flex gap-2 p-2">
         {prices.items.map((i) => (
           <PillButton
             key={i.code}
@@ -179,6 +179,7 @@ export default function FoodPricesView({
             {i.name.toUpperCase()} · {i.unit}
           </PillButton>
         ))}
+        </ScrollStrip>
       </div>
       <div className="px-3 py-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[var(--color-text-muted)] shrink-0 border-b border-[var(--color-border)]">
         <Dropdown

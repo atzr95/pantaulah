@@ -1,11 +1,12 @@
 "use client";
 
-import { useMemo, useEffect, useState, type ReactNode } from "react";
+import { useMemo, useEffect, useRef, useState, type ReactNode } from "react";
 import { geoMercator, geoPath } from "d3-geo";
 import { feature } from "topojson-client";
 import type { Topology, GeometryCollection } from "topojson-specification";
 import type { FeatureCollection, Feature, Geometry } from "geojson";
 import topoData from "@/lib/data/malaysia-states.json";
+import { showCursorCoords } from "@/lib/ui/cursor-coords";
 import { ContextLayer } from "./map-decor";
 
 interface StateProperties {
@@ -140,6 +141,8 @@ export default function ResponsiveMapLayout({
   projections: p,
   sheetSnap = "half",
 }: ResponsiveMapLayoutProps) {
+  const coordsRef = useRef<HTMLDivElement>(null);
+
   const handleClick = (e: React.MouseEvent<SVGSVGElement>) => {
     const tag = (e.target as SVGElement).tagName;
     if ((tag === "svg" || tag === "rect") && onBackgroundClick) {
@@ -156,13 +159,18 @@ export default function ResponsiveMapLayout({
           viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
           className="w-full h-full"
           style={{ background: "transparent" }}
-          onMouseLeave={onMouseLeave}
+          onMouseMove={(e) => showCursorCoords(e, p.projection, coordsRef.current)}
+          onMouseLeave={() => {
+            onMouseLeave?.();
+            if (coordsRef.current) coordsRef.current.textContent = "";
+          }}
           onClick={handleClick}
         >
           <rect x="0" y="0" width={WIDTH} height={HEIGHT} fill="transparent" />
           <ContextLayer pathGen={p.pathGen} />
           {renderSVGContent(p.allFeatures, p.pathGen, p.projection)}
         </svg>
+        <div ref={coordsRef} className="type-fine absolute top-4 left-5 text-[var(--color-text-dim)] pointer-events-none" />
       </div>
       )}
 

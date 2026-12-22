@@ -1,19 +1,21 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import Icon from "@/components/ui/icon";
+import { wmoIcon } from "@/lib/ui/weather-icons";
 import type { CurrentWeatherResponse } from "@/lib/data/weather-types";
 
-/** WMO weather code → description + icon */
-function getWmoDescription(code: number): { label: string; icon: string } {
-  if (code === 0) return { label: "Clear sky", icon: "\u2600\uFE0F" };
-  if (code <= 3) return { label: "Partly cloudy", icon: "\u26C5" };
-  if (code <= 49) return { label: "Fog", icon: "\u{1F32B}\uFE0F" };
-  if (code <= 59) return { label: "Drizzle", icon: "\u{1F326}\uFE0F" };
-  if (code <= 69) return { label: "Rain", icon: "\u{1F327}\uFE0F" };
-  if (code <= 79) return { label: "Snow", icon: "\u2744\uFE0F" };
-  if (code <= 84) return { label: "Rain showers", icon: "\u{1F326}\uFE0F" };
-  if (code <= 94) return { label: "Thunderstorm", icon: "\u{1F329}\uFE0F" };
-  return { label: "Thunderstorm w/ hail", icon: "\u{1F329}\uFE0F" };
+/** WMO weather code → description */
+function getWmoLabel(code: number): string {
+  if (code === 0) return "Clear sky";
+  if (code <= 3) return "Partly cloudy";
+  if (code <= 49) return "Fog";
+  if (code <= 59) return "Drizzle";
+  if (code <= 69) return "Rain";
+  if (code <= 79) return "Snow";
+  if (code <= 84) return "Rain showers";
+  if (code <= 94) return "Thunderstorm";
+  return "Thunderstorm w/ hail";
 }
 
 function getWindDirection(deg: number): string {
@@ -81,7 +83,7 @@ export default function LiveConditions({ selectedState }: LiveConditionsProps) {
   }
 
   const c = data.current;
-  const wmo = getWmoDescription(c.weatherCode);
+  const conditionLabel = getWmoLabel(c.weatherCode);
   const uv = getUvLabel(c.uvIndex);
 
   const StatItem = ({ label, value, color }: { label: string; value: string; color?: string }) => (
@@ -114,11 +116,11 @@ export default function LiveConditions({ selectedState }: LiveConditionsProps) {
             {data.locationName.toUpperCase()}
           </span>
           <div className="ml-auto flex items-center gap-1.5 shrink-0">
-            <span className="text-sm">{wmo.icon}</span>
+            <Icon name={wmoIcon(c.weatherCode)} size={18} className="text-[var(--color-text)]" />
             <span className="font-mono text-base font-bold" style={{ color: getTempColor(c.temperature) }}>
               {c.temperature.toFixed(1)}°
             </span>
-            <span className="text-xs text-[var(--color-text-dim)]">{wmo.label}</span>
+            <span className="text-xs text-[var(--color-text-dim)]">{conditionLabel}</span>
           </div>
         </div>
         {/* Row 2: scrollable stats */}
@@ -150,7 +152,7 @@ export default function LiveConditions({ selectedState }: LiveConditionsProps) {
         </div>
 
         <div className="flex items-center gap-1.5 px-4 py-2 border-r border-[var(--color-border)] shrink-0">
-          <span className="text-sm">{wmo.icon}</span>
+          <Icon name={wmoIcon(c.weatherCode)} size={18} className="text-[var(--color-text)]" />
           <span className="font-mono text-lg font-bold" style={{ color: getTempColor(c.temperature) }}>
             {c.temperature.toFixed(1)}°
           </span>
@@ -160,7 +162,7 @@ export default function LiveConditions({ selectedState }: LiveConditionsProps) {
           </div>
         </div>
 
-        <StatItem label="CONDITION" value={wmo.label} />
+        <StatItem label="CONDITION" value={conditionLabel} />
         <StatItem label="HUMIDITY" value={`${c.humidity}%`} />
         <StatItem label="WIND" value={`${c.windSpeed.toFixed(1)} km/h ${getWindDirection(c.windDirection)}`} />
         <StatItem label="PRESSURE" value={`${c.pressure.toFixed(0)} hPa`} />

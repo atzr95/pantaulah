@@ -230,7 +230,7 @@ export default function LiveView() {
             <PillButton active={basemap === "satellite"} onClick={() => setBasemap("satellite")}>SATELLITE</PillButton>
           </div>
           {layers.radar && <Hud>
-            <Row label="RADAR" value={radarRewind === null ? `${radarLabel} LIVE` : radarIsForecast ? `${radarLabel} FORECAST` : radarLabel}>
+            <Row label="RADAR" value={!radarTime ? "NO DATA" : radarRewind === null ? `${radarLabel} LIVE` : radarIsForecast ? `${radarLabel} FORECAST` : radarLabel}>
               <input type="range" min={0} max={radarLast} value={radarIndex}
                 onChange={(e) => { const i = +e.target.value; setRadarRewind(i === radarLive ? null : radar?.frames[i]?.time ?? null); }} className="w-24 md:w-32 accent-[var(--color-cyan)]" aria-label="Radar frame" />
               {radarRewind !== null && (

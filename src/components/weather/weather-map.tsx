@@ -4,6 +4,8 @@ import { useMemo, useState, useCallback } from "react";
 import { type GeoPermissibleObjects } from "d3-geo";
 import type { Feature, Geometry } from "geojson";
 import type { ForecastEntry } from "@/lib/data/weather-types";
+import Icon from "@/components/ui/icon";
+import { forecastIcon } from "@/lib/ui/weather-icons";
 import ResponsiveMapLayout, { useMapProjections } from "@/components/map/responsive-map-layout";
 
 interface StateProperties {
@@ -36,17 +38,6 @@ function getTempStroke(maxTemp: number | undefined): string {
   if (maxTemp >= 34) return "rgba(255, 149, 0, 0.6)";
   if (maxTemp >= 33) return "rgba(255, 180, 50, 0.5)";
   return "rgba(var(--color-cyan-rgb), 0.5)";
-}
-
-function getWeatherIcon(forecast: string): string {
-  const f = forecast.toLowerCase();
-  if (f.includes("thunder")) return "\u{1F329}\uFE0F";
-  if (f.includes("heavy rain")) return "\u{1F327}\uFE0F";
-  if (f.includes("rain")) return "\u{1F326}\uFE0F";
-  if (f.includes("cloudy") || f.includes("overcast")) return "\u2601\uFE0F";
-  if (f.includes("haz")) return "\u{1F32B}\uFE0F";
-  if (f.includes("fair") || f.includes("no rain")) return "\u2600\uFE0F";
-  return "\u{1F324}\uFE0F";
 }
 
 const HIDDEN_LABELS = new Set(["Kuala Lumpur", "Putrajaya"]);
@@ -135,9 +126,7 @@ export default function WeatherMap({
               <text x={centroid[0] + dx} y={centroid[1] + dy - 4} textAnchor="middle" fontSize={12} fontWeight="bold" fill="var(--color-text-bright)" style={{ textShadow: "0 0 4px rgba(0,0,0,0.8)" }}>
                 {forecast.maxTemp}°
               </text>
-              <text x={centroid[0] + dx} y={centroid[1] + dy + 9} textAnchor="middle" fontSize={11} fill="var(--color-text-dim)" style={{ textShadow: "0 0 4px rgba(0,0,0,0.8)" }}>
-                {getWeatherIcon(forecast.summaryForecast)}
-              </text>
+              <Icon name={forecastIcon(forecast.summaryForecast)} size={13} x={centroid[0] + dx - 6.5} y={centroid[1] + dy} stroke="var(--color-text)" />
             </g>
           );
         })}
@@ -181,9 +170,6 @@ export default function WeatherMap({
         <div className="flex items-center gap-2"><div className="w-4 h-2.5 rounded-sm" style={{ background: "rgba(0, 180, 230, 0.25)" }} />&le; 31°C</div>
       </div>
 
-      <div className="absolute top-4 left-4 text-xs tracking-wider hidden lg:block" style={{ color: "var(--color-text-muted)" }}>
-        3.1390&deg;N 101.6869&deg;E
-      </div>
     </>
   );
 

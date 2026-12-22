@@ -133,6 +133,7 @@ export function parseRivers(raw: unknown, now = Date.now()): RiverStation[] {
 export function parseLegacyRivers(raw: unknown, now = Date.now()): RiverStation[] {
   const rows = z.array(z.unknown()).parse(raw);
   const rivers: RiverStation[] = [];
+  const silent: SilentSensor[] = [];
   for (const row of rows) {
     const parsed = jpsLegacyStation.safeParse(row);
     if (!parsed.success) continue;
@@ -141,13 +142,15 @@ export function parseLegacyRivers(raw: unknown, now = Date.now()): RiverStation[
       observedAt = jpsDate(s.q),
       state = malaysiaState(s.f);
     const location = z.object(coord).safeParse({ lat: s.c, lon: s.d });
+    const threshold = numeric(s.o);
+    if (level === null && threshold !== null && threshold > 0 && location.success)
+      silent.push({ ...location.data, threshold });
     if (!s.i.includes("WL") || level === null || !observedAt || !state || !location.success)
       continue;
     const age = now - Date.parse(observedAt);
     if (age < -300_000 || age > 3_600_000) continue;
     const status = z.enum(["Normal", "Alert", "Warning", "Danger"]).safeParse(s.n);
     if (!status.success) continue;
-    const threshold = numeric(s.o);
     rivers.push({
       id: s.a,
       name: s.b,
@@ -164,11 +167,39 @@ export function parseLegacyRivers(raw: unknown, now = Date.now()): RiverStation[
     });
   }
   if (!rivers.length) throw new Error("No recent river readings available");
-  return rivers;
+  return rivers.map((r) => (contradicted(r, rivers, silent) ? { ...r, status: "Unknown" as const } : r));
+}
+
+/** A sensor whose reading dropped out. It still publishes its limit. */
+interface SilentSensor { lat: number; lon: number; threshold: number }
+
+const sameSpot = (a: { lat: number | null; lon: number | null }, b: { lat: number | null; lon: number | null }) =>
+  a.lat !== null && a.lon !== null && b.lat !== null && b.lon !== null &&
+  Math.abs(a.lat - b.lat) < 0.001 && Math.abs(a.lon - b.lon) < 0.001; // about 110 m
+
+/**
+ * JPS sometimes gives one of two sensors at the same spot a wrong limit (for example a 2.3 m
+ * danger level where the river normally sits at 18 m). Do not repeat an alert that the other
+ * sensor disproves. When in doubt keep the alert: hiding a real flood is worse.
+ */
+function contradicted(river: RiverStation, all: RiverStation[], silent: SilentSensor[]): boolean {
+  const { level, threshold } = river;
+  if (river.status === "Normal" || river.status === "Unknown" || threshold === null) return false;
+  return (
+    // It reads about the same height, reports Normal, and has a limit above this reading.
+    all.some((other) =>
+      sameSpot(other, river) && other.status === "Normal" &&
+      Math.abs(other.level - level) <= 1 && other.threshold !== null && other.threshold > level) ||
+    // It has no reading to compare, so its limit must sit just above this reading,
+    // and this sensor's own limit must be far below it.
+    silent.some((other) =>
+      sameSpot(other, river) && level - threshold > 3 &&
+      other.threshold > level && other.threshold - level <= 1)
+  );
 }
 
 export function fetchRivers() {
-  return cachedSource("environment:rivers:v5", 120, async () => {
+  return cachedSource("environment:rivers:v6", 120, async () => {
     // JPS has switched between two websites, in both directions. Try the old file first
     // (one request, has coordinates); if it is gone or stale, read the state tables.
     try {

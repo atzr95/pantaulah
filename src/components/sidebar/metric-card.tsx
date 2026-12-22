@@ -144,8 +144,12 @@ export default function MetricCard({
   const iconRef = useRef<HTMLButtonElement>(null);
   const changeIsNegative = change?.startsWith("-");
   const rankTag = rank && (
-    <span className="ml-auto text-xs font-mono font-normal tracking-[0.04em] text-[var(--color-cyan)] shrink-0">
+    <span
+      title="Ranked from the highest value"
+      className="ml-auto text-xs font-mono font-normal tracking-[0.04em] text-[var(--color-cyan)] shrink-0"
+    >
       {rank}
+      {hero && " HIGHEST"}
     </span>
   );
 
@@ -178,11 +182,11 @@ export default function MetricCard({
         {(hero || wide) && rankTag}
       </div>
       <div
-        className={`font-mono font-bold tracking-[-0.025em] whitespace-nowrap ${hero ? "text-3xl 2xl:text-4xl" : "text-lg 2xl:text-xl"} ${isAlert ? "text-[var(--color-amber)]" : "text-[var(--color-text-bright)]"}`}
+        className={`font-mono font-bold tracking-[-0.025em] ${hero ? "text-3xl 2xl:text-4xl" : "text-lg 2xl:text-xl"} ${isAlert ? "text-[var(--color-amber)]" : "text-[var(--color-text-bright)]"}`}
       >
-        <AnimatedValue text={value} />
+        <span className="whitespace-nowrap"><AnimatedValue text={value} /></span>
         {vintage && (
-          <span className="block text-xs font-normal tracking-[0.04em] text-[var(--color-text-dim)] sm:ml-1.5 sm:inline">
+          <span className="block whitespace-nowrap text-xs font-normal tracking-[0.04em] text-[var(--color-text-dim)] sm:ml-1.5 sm:inline">
             {vintage}
           </span>
         )}

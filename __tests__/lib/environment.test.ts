@@ -5,6 +5,7 @@ import {
   fetchShelters,
   parseFires,
   parseRiverHistory,
+  parseLegacyRivers,
   parseRivers,
   parseShelters,
 } from "@/lib/server/environment";
@@ -108,7 +109,7 @@ describe("Malaysia environment sources", () => {
       await expect(fetchRivers()).rejects.toThrow("503");
       // Old file + 15 states + token page + one retry for Sabah.
       expect(download).toHaveBeenCalledTimes(18);
-      expect([...edgeCache.keys()]).not.toContain("environment:rivers:v5");
+      expect([...edgeCache.keys()]).not.toContain("environment:rivers:v6");
     } finally {
       vi.useRealTimers();
       vi.unstubAllGlobals();
@@ -199,6 +200,22 @@ describe("Malaysia environment sources", () => {
       vi.unstubAllGlobals();
       edgeCache.clear();
     }
+  });
+  it("drops an alert only when a second sensor at the same spot disproves its limit", () => {
+    const base = { a: "1", b: "Sg. Buloh (F2)", c: "3.196528", d: "101.548806", e: "Petaling", f: "SELANGOR", i: "RF,WL", m: "19.41", n: "Danger", o: "2.3", q: "20/10/2026 19:15", s: "No Change" };
+    const twin = { ...base, a: "2", b: "Sg. Buloh", c: "3.196527", d: "101.548777", m: "18.49", n: "Normal", o: "22" };
+    const status = (...rows: object[]) => parseLegacyRivers(rows, now)[0].status;
+    expect(status(base, twin)).toBe("Unknown");
+    // No second sensor, one far away, one on a different height scale, or one whose own limit is passed: keep it.
+    expect(status(base)).toBe("Danger");
+    expect(status(base, { ...twin, c: "3.25" })).toBe("Danger");
+    expect(status(base, { ...twin, m: "0.5" })).toBe("Danger");
+    expect(status(base, { ...twin, o: "19" })).toBe("Danger");
+    // The second sensor lost its reading: its limit counts only when it clearly fits this river height.
+    const silent = { ...twin, m: "", n: "" };
+    expect(status(base, { ...silent, o: "19.6" })).toBe("Unknown");
+    expect(status(base, silent)).toBe("Danger");
+    expect(status({ ...base, o: "19" }, { ...silent, o: "19.6" })).toBe("Danger");
   });
   it("accepts an empty shelter list but does not turn invalid locations into all clear", () => {
     expect(parseShelters({ points: [] })).toEqual([]);

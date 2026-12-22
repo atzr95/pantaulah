@@ -59,6 +59,10 @@ The intervals below describe the implementation as reviewed on **8 October 2026*
 | Fire detections | 30-minute shared server cache | One satellite (NOAA-20), seven-day regional download; detections are not confirmed fires |
 | Hospital bed and ICU utilization | Daily scheduled ingestion; 1-hour HTTP cache | Served from committed JSON, not fetched live from KKMNow |
 
+**Unfinished years.** Running totals for the current year (vehicle registrations, organ pledges, screenings, blood donations, trade, FDI, ridership) are labelled YTD and show no yearly change, because a part year cannot be compared with a full one. CPI, unemployment, inflation, IPI, LEI and CEI use the latest reading, so in an unfinished year their change is shown against the end of last year (`vs 2025`). A year counts as finished from 1 March. See `src/lib/data/partial-year.ts`.
+
+**River alerts.** JPS sometimes publishes a wrong limit for one of two sensors at the same spot. An alert is shown as unverified when the second sensor disproves it; otherwise the alert is kept.
+
 ### Cached statistics snapshot
 
 The tables below describe the committed datasets reviewed on **8 October 2026**. Main-cache fetch timestamp: **30 September 2026 (UTC)**. Years can differ by state; current-year totals can be incomplete. These tables are a snapshot, not a promise of the latest provider release.

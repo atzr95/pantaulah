@@ -56,7 +56,8 @@ export interface StateMetric {
   value: number;
   year: number;
   source?: "national"; // Uses published Malaysia data, rather than averaging state rates
-  change?: number; // YoY or QoQ percentage change
+  change?: number; // Percentage (or pp) change from the previous year
+  partial?: boolean; // Running total of an unfinished year (set by markPartialYears)
   changeLabel?: string; // e.g. "+4.2% YoY"
 }
 

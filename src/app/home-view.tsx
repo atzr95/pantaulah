@@ -16,6 +16,7 @@ import BottomSheet from "@/components/ui/bottom-sheet";
 import type { MetricKey, CacheData } from "@/lib/data/types";
 import { CATEGORY_METRICS } from "@/lib/data/choropleth";
 import { rebuildNational } from "@/lib/data/national";
+import { markPartialYears } from "@/lib/data/partial-year";
 import ScrollStrip from "@/components/ui/scroll-strip";
 
 const MalaysiaMap = dynamic(() => import("@/components/map/malaysia-map"), {
@@ -161,6 +162,7 @@ function mergeCacheData(mainMod: { default: unknown }, energyMod: { default: any
     }
   }
 
+  markPartialYears(cacheData);
   return cacheData;
 }
 
@@ -481,7 +483,7 @@ function Home() {
               />
 
               {/* Desktop: metric toggles overlay */}
-              <div className="absolute top-4 right-4 z-10 hidden lg:flex flex-col items-end gap-1.5 max-w-[70%]">
+              <div className="absolute top-4 right-4 z-10 hidden lg:block max-w-[70%]">
                 <ScrollStrip activeKey={selectedMetric} className="max-w-full">
                   <MetricToggles
                     selectedCategory={selectedCategory}
@@ -489,9 +491,6 @@ function Home() {
                     onMetricChange={handleMetricChange}
                   />
                 </ScrollStrip>
-                <div className="text-sm font-bold tracking-[0.08em] text-[var(--color-cyan)] pr-1">
-                  {selectedYear}
-                </div>
               </div>
 
               <TerritoryList

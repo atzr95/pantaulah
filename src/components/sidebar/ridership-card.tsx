@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import type { CacheData } from "@/lib/data/types";
+import { isPartialYear } from "@/lib/data/partial-year";
 
 interface RidershipCardProps {
   data: CacheData;
@@ -24,7 +25,8 @@ export default function RidershipCard({ data, selectedYear }: RidershipCardProps
 
   // Find previous year for YoY
   const prevData = data.ridership?.[selectedYear - 1];
-  const change = prevData && prevData.total > 0
+  const partial = isPartialYear(selectedYear, data.fetchedAt);
+  const change = !partial && prevData && prevData.total > 0
     ? ((yearData.total - prevData.total) / prevData.total) * 100
     : undefined;
 
@@ -51,7 +53,7 @@ export default function RidershipCard({ data, selectedYear }: RidershipCardProps
           )}
         </div>
         <div className="text-xs tracking-wider text-[var(--color-text-dim)] mb-2">
-          TOTAL TRIPS IN {selectedYear}
+          TOTAL TRIPS IN {selectedYear}{partial && " (YEAR TO DATE)"}
         </div>
 
         <div className="space-y-2">

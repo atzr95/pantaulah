@@ -4,7 +4,8 @@ import { useMemo } from "react";
 import type { CacheData } from "@/lib/data/types";
 import type { ChoroplethConfig } from "@/lib/data/choropleth";
 import { getMetricValues } from "@/lib/data/choropleth";
-import { formatMetricValue, resolveLatestYear } from "@/lib/utils/format";
+import { isPartialMetric } from "@/lib/data/partial-year";
+import { formatMetricValue, formatVintage, resolveLatestYear } from "@/lib/utils/format";
 import { getFlagSrc } from "@/lib/data/states";
 
 interface StateRankingProps {
@@ -51,11 +52,11 @@ export default function StateRanking({
 
   return (
     <div className="border-t border-[var(--color-border)]">
-      <div className="px-4 py-2.5 flex items-baseline justify-between">
+      <div className="px-4 py-2.5 flex flex-wrap items-baseline justify-between gap-x-3">
         <div className="text-xs tracking-[0.08em] text-[var(--color-cyan)]">
           STATE RANKING <span className="text-[var(--color-text-dim)]">/ {config.label}</span>
         </div>
-        <div className="text-xs tracking-[0.04em] text-[var(--color-text-dim)]">({ranking.year})</div>
+        <div className="text-xs tracking-[0.04em] text-[var(--color-text-dim)]">HIGHEST FIRST {formatVintage(ranking.year, isPartialMetric(data, config.key, ranking.year))}</div>
       </div>
       <div className="px-4 pb-3 flex flex-col gap-0.5">
         {ranking.rows.map(([topoName, value], i) => {

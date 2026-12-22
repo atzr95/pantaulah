@@ -1,6 +1,8 @@
+import Icon, { type IconName } from "./icon";
+
 interface EmptyStateProps {
-  /** Decorative leading glyph (emoji or symbol) */
-  icon?: string;
+  /** Decorative leading icon */
+  icon?: IconName;
   title: string;
   detail?: string;
   /** "positive" renders the title in green (all-clear style) */
@@ -22,8 +24,8 @@ export default function EmptyState({
       style={{ background: "rgba(19, 33, 41, 0.94)" }}
     >
       {icon && (
-        <div className="text-sm mb-1" aria-hidden="true">
-          {icon}
+        <div className={`flex justify-center mb-1.5 ${tone === "positive" ? "text-[var(--color-green)]" : "text-[var(--color-text-dim)]"}`}>
+          <Icon name={icon} size={20} />
         </div>
       )}
       <div

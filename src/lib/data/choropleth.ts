@@ -76,20 +76,19 @@ export interface NationalIndicatorConfig {
   key: string;
   label: string;
   colorHue: "cyan" | "amber";
-  changeSuffix: string;
   description: string;
 }
 
 export const NATIONAL_ECONOMY_INDICATORS: NationalIndicatorConfig[] = [
-  { key: "exports", label: "EXPORTS", colorHue: "cyan", changeSuffix: "YoY", description: "Total value of goods exported from Malaysia." },
-  { key: "imports", label: "IMPORTS", colorHue: "cyan", changeSuffix: "YoY", description: "Total value of goods imported into Malaysia." },
-  { key: "tradeBalance", label: "TRADE BALANCE", colorHue: "cyan", changeSuffix: "YoY", description: "Exports minus imports. A positive value means Malaysia exports more than it imports." },
-  { key: "inflation", label: "INFLATION", colorHue: "amber", changeSuffix: "YoY", description: "Year-on-year change in consumer prices. Measures how fast prices are rising." },
-  { key: "ipi", label: "IPI", colorHue: "cyan", changeSuffix: "YoY", description: "Industrial Production Index. Measures output of manufacturing, mining, and electricity sectors." },
-  { key: "fdi", label: "NET FDI", colorHue: "cyan", changeSuffix: "YoY", description: "Net Foreign Direct Investment. Capital flowing into Malaysia from foreign investors." },
-  { key: "lei", label: "LEI", colorHue: "cyan", changeSuffix: "YoY", description: "Leading Economic Index. Predicts the direction of the economy over the next 3-6 months." },
-  { key: "cei", label: "CEI", colorHue: "cyan", changeSuffix: "YoY", description: "Coincident Economic Index. Reflects current economic conditions in real time." },
-  { key: "epfDividend", label: "EPF DIVIDEND", colorHue: "cyan", changeSuffix: "YoY", description: "Annual dividend rate declared by the Employees Provident Fund (KWSP) for conventional savings." },
+  { key: "exports", label: "EXPORTS", colorHue: "cyan", description: "Total value of goods exported from Malaysia." },
+  { key: "imports", label: "IMPORTS", colorHue: "cyan", description: "Total value of goods imported into Malaysia." },
+  { key: "tradeBalance", label: "TRADE BALANCE", colorHue: "cyan", description: "Exports minus imports. A positive value means Malaysia exports more than it imports." },
+  { key: "inflation", label: "INFLATION", colorHue: "amber", description: "Year-on-year change in consumer prices. Measures how fast prices are rising." },
+  { key: "ipi", label: "IPI", colorHue: "cyan", description: "Industrial Production Index. Measures output of manufacturing, mining, and electricity sectors." },
+  { key: "fdi", label: "NET FDI", colorHue: "cyan", description: "Net Foreign Direct Investment. Capital flowing into Malaysia from foreign investors." },
+  { key: "lei", label: "LEI", colorHue: "cyan", description: "Leading Economic Index. Predicts the direction of the economy over the next 3-6 months." },
+  { key: "cei", label: "CEI", colorHue: "cyan", description: "Coincident Economic Index. Reflects current economic conditions in real time." },
+  { key: "epfDividend", label: "EPF DIVIDEND", colorHue: "cyan", description: "Annual dividend rate declared by the Employees Provident Fund (KWSP) for conventional savings." },
 ];
 
 /** Metrics where a rise or fall is neither good nor bad in itself */

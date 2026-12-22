@@ -9,21 +9,12 @@ import type {
   FloodAlertData,
 } from "@/lib/data/weather-types";
 import { getAirQualityColor, getFloodAlertSeverity, getFloodTrendIcon } from "@/lib/data/weather-types";
+import Icon, { type IconName } from "@/components/ui/icon";
+import { forecastIcon } from "@/lib/ui/weather-icons";
 import EmptyState from "@/components/ui/empty-state";
 import ClampedText from "@/components/ui/clamped-text";
 import { SidePanel, PanelHeader } from "@/components/ui/side-panel";
 import { getFlagSrc } from "@/lib/data/states";
-
-function getWeatherIcon(forecast: string): string {
-  const f = forecast.toLowerCase();
-  if (f.includes("thunder")) return "\u{1F329}\uFE0F";
-  if (f.includes("heavy rain")) return "\u{1F327}\uFE0F";
-  if (f.includes("rain")) return "\u{1F326}\uFE0F";
-  if (f.includes("cloudy") || f.includes("overcast")) return "\u2601\uFE0F";
-  if (f.includes("haz")) return "\u{1F32B}\uFE0F";
-  if (f.includes("fair") || f.includes("no rain")) return "\u2600\uFE0F";
-  return "\u{1F324}\uFE0F";
-}
 
 function getTempColor(temp: number): string {
   if (temp >= 35) return "var(--color-red)";
@@ -40,14 +31,14 @@ function getSeverityColor(severity: string): string {
   }
 }
 
-function getCategoryIcon(category: string): string {
+function getCategoryIcon(category: string): IconName {
   switch (category) {
-    case "THUNDERSTORM": return "\u{1F329}\uFE0F";
-    case "RAIN": return "\u{1F327}\uFE0F";
-    case "WINDSEA": return "\u{1F30A}";
-    case "CYCLONE": return "\u{1F300}";
-    case "QUAKETSUNAMI": return "\u{1F30D}";
-    default: return "\u26A0\uFE0F";
+    case "THUNDERSTORM": return "storm";
+    case "RAIN": return "rain";
+    case "WINDSEA": return "waves";
+    case "CYCLONE": return "cyclone";
+    case "QUAKETSUNAMI": return "quake";
+    default: return "warning";
   }
 }
 
@@ -177,7 +168,7 @@ export default function WeatherSidebar({
                       <span className="text-xs tracking-[0.08em] text-[var(--color-text-dim)] w-7 shrink-0">
                         {slot.label}
                       </span>
-                      <span className="text-sm">{getWeatherIcon(slot.value)}</span>
+                      <Icon name={forecastIcon(slot.value)} className="text-[var(--color-text)]" />
                       <span className="text-xs text-[var(--color-text-muted)] truncate">
                         {slot.value}
                       </span>
@@ -191,7 +182,7 @@ export default function WeatherSidebar({
       ) : !selectedState ? (
         <div className="px-4 py-4 border-b border-[var(--color-border)]">
           <EmptyState
-            icon={"\u{1F321}\uFE0F"}
+            icon="thermometer"
             title="Click a state to view its 3-day forecast"
           />
         </div>
@@ -306,8 +297,9 @@ export default function WeatherSidebar({
         {(selectedState ? stateWarnings : activeWarnings).length === 0 ? (
           <div className="px-4 pb-4">
             <EmptyState
+              icon={warningsAvailable ? "check" : undefined}
               tone={warningsAvailable ? "positive" : "neutral"}
-              title={warningsAvailable ? "\u2713 ALL CLEAR" : "WARNING DATA UNAVAILABLE"}
+              title={warningsAvailable ? "ALL CLEAR" : "WARNING DATA UNAVAILABLE"}
               detail={warningsAvailable ? `No active warnings${selectedState ? ` for ${selectedState}` : ""}` : "The warning feed could not be checked. Try again later."}
             />
           </div>
@@ -325,7 +317,7 @@ export default function WeatherSidebar({
                   }}
                 >
                   <div className="flex items-center gap-2 mb-1.5">
-                    <span className="text-sm">{getCategoryIcon(w.category)}</span>
+                    <span style={{ color: severityColor }}><Icon name={getCategoryIcon(w.category)} /></span>
                     <span className="text-xs font-bold text-[var(--color-text-bright)] tracking-wider flex-1">
                       {w.title.toUpperCase()}
                     </span>
@@ -435,7 +427,7 @@ export default function WeatherSidebar({
                     >
                       <div className="flex items-start justify-between gap-2 mb-1.5">
                         <div className="flex items-start gap-2 min-w-0">
-                          <span className="text-sm shrink-0 mt-0.5">{"\uD83C\uDF0A"}</span>
+                          <span className="shrink-0" style={{ color: severityColor }}><Icon name="waves" /></span>
                           <div className="min-w-0">
                             <div className="text-xs font-bold text-[var(--color-text-bright)] tracking-wider leading-snug">
                               {s.stationName.toUpperCase()}

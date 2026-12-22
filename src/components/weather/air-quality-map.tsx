@@ -184,9 +184,6 @@ export default function AirQualityMap({
         <div className="mt-2 pt-2 border-t border-[rgba(255,255,255,0.06)]"><span className="text-xs">SOURCE: OPEN-METEO AIR QUALITY</span></div>
       </div>
 
-      <div className="absolute top-4 left-4 text-xs tracking-wider hidden lg:block" style={{ color: "var(--color-text-muted)" }}>
-        3.1390&deg;N 101.6869&deg;E
-      </div>
     </>
   );
 

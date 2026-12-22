@@ -17,7 +17,10 @@ import {
   METRIC_CONFIGS,
   type ChoroplethConfig,
 } from "@/lib/data/choropleth";
-import { formatMetricValue } from "@/lib/utils/format";
+import { formatMetricValue, formatVintage } from "@/lib/utils/format";
+import { isPartialMetric } from "@/lib/data/partial-year";
+import { showCursorCoords } from "@/lib/ui/cursor-coords";
+import Icon from "@/components/ui/icon";
 import { AIRPORTS, PORTS, UNIVERSITIES } from "@/lib/data/poi";
 import { useFlights, type Flight } from "@/lib/hooks/use-flights";
 import { useTransit, type TransitVehicle } from "@/lib/hooks/use-transit";
@@ -249,8 +252,7 @@ const POILayer = memo(function POILayer({
         const isHov = hoveredPOI === key;
         const r = isHov ? 7 : isLarge ? 5.5 : 4;
         const color = getPOIColor(poi.type);
-        const symbol =
-          poi.type === "airport" ? "✈" : poi.type === "university" ? "🎓" : "⚓";
+        const symbolSize = isHov ? 11 : isLarge ? 8 : 6;
 
         return (
           <g
@@ -267,15 +269,19 @@ const POILayer = memo(function POILayer({
               opacity={isLarge ? 0.9 : 0.65}
               className="transition-all duration-150"
             />
-            <text
-              x={cx} y={cy} dy="0.35em" textAnchor="middle"
-              fontSize={isHov ? 11 : isLarge ? 8 : 6}
-              fill="rgba(0,0,0,0.85)"
-              style={{ pointerEvents: "none" }}
-              className="transition-all duration-150"
-            >
-              {symbol}
-            </text>
+            {poi.type === "university" ? (
+              <Icon name="university" size={symbolSize} x={cx - symbolSize / 2} y={cy - symbolSize / 2} stroke="rgba(0,0,0,0.85)" strokeWidth={2.6} style={{ pointerEvents: "none" }} />
+            ) : (
+              <text
+                x={cx} y={cy} dy="0.35em" textAnchor="middle"
+                fontSize={symbolSize}
+                fill="rgba(0,0,0,0.85)"
+                style={{ pointerEvents: "none" }}
+                className="transition-all duration-150"
+              >
+                {poi.type === "airport" ? "✈" : "⚓"}
+              </text>
+            )}
           </g>
         );
       })}
@@ -642,6 +648,8 @@ export default function MalaysiaMap({
     [data, selectedMetric, selectedYear]
   );
   const scale = useMemo(() => computeRankScale(metricValues), [metricValues]);
+  const partial = isPartialMetric(data, selectedMetric, selectedYear);
+  const coordsRef = useRef<HTMLDivElement>(null);
   const config = METRIC_CONFIGS.find((c) => c.key === selectedMetric)!;
 
   // Get relevant POIs for current category
@@ -701,7 +709,7 @@ export default function MalaysiaMap({
         <div className="tracking-[0.08em] text-[var(--color-cyan)]">
           {config.label}
         </div>
-        <div className="tracking-[0.06em] text-[var(--color-text-dim)]">AS OF {selectedYear}</div>
+        <div className="tracking-[0.06em] text-[var(--color-text-dim)]">AS OF {selectedYear}{partial && " (YEAR TO DATE)"}</div>
       </div>
       {scale && (
         <div className="flex items-center gap-2 tabular-nums">
@@ -788,8 +796,8 @@ export default function MalaysiaMap({
             color: "var(--color-text)", fontFamily: "var(--font-jetbrains)", letterSpacing: "0.05em",
           }}
         >
-          <div className="font-bold tracking-wider" style={{ color }}>
-            {poi.type === "airport" ? "✈" : poi.type === "university" ? "🎓" : "⚓"} {poi.name}
+          <div className="flex items-center gap-1.5 font-bold tracking-wider" style={{ color }}>
+            {poi.type === "airport" ? "✈" : poi.type === "university" ? <Icon name="university" /> : "⚓"} {poi.name}
           </div>
           <div className="text-[var(--color-text-dim)] mt-0.5">
             {poi.type === "airport" ? "Airport" : poi.type === "university" ? "Public University" : "Port"}
@@ -846,8 +854,8 @@ export default function MalaysiaMap({
             color: "var(--color-text)", fontFamily: "var(--font-jetbrains)", letterSpacing: "0.05em",
           }}
         >
-          <div className="font-bold tracking-wider" style={{ color: hoveredTransit.type === "train" ? POI_COLORS.train : POI_COLORS.bus }}>
-            {hoveredTransit.type === "train" ? "🚆" : "🚌"} {hoveredTransit.label}
+          <div className="flex items-center gap-1.5 font-bold tracking-wider" style={{ color: hoveredTransit.type === "train" ? POI_COLORS.train : POI_COLORS.bus }}>
+            <Icon name={hoveredTransit.type} /> {hoveredTransit.label}
           </div>
           <div className="text-[var(--color-text-dim)] mt-0.5 space-y-0.5">
             <div style={{ color: "var(--color-text-muted)" }}>{hoveredTransit.feed}</div>
@@ -873,7 +881,7 @@ export default function MalaysiaMap({
           </div>
           <div className="text-[var(--color-text-dim)] mt-0.5">
             {config.label}: {formatMetricValue(config.key, metricValues[hoveredState])}{" "}
-            <span className="opacity-60">({selectedYear})</span>
+            <span className="opacity-60">{formatVintage(selectedYear, partial)}</span>
           </div>
         </div>
       );
@@ -909,7 +917,11 @@ export default function MalaysiaMap({
         height={isMobile ? undefined : h}
         className={isMobile ? "w-full h-auto" : "shrink-0"}
         style={{ background: "transparent", overflow: "hidden" }}
-        onMouseLeave={handleStateLeave}
+        onMouseMove={(e) => showCursorCoords(e, proj, coordsRef.current)}
+        onMouseLeave={() => {
+          handleStateLeave();
+          if (coordsRef.current) coordsRef.current.textContent = "";
+        }}
         onClick={handleSvgClick}
       >
         <rect x="0" y="0" width={w} height={h} fill="transparent" />
@@ -1111,15 +1123,8 @@ export default function MalaysiaMap({
         </div>
       )}
 
-      {/* Coordinates — desktop only */}
-      {!isMobile && (
-        <div
-          className="absolute bottom-4 left-4 text-xs tracking-wider hidden lg:block"
-          style={{ color: "var(--color-text-muted)" }}
-        >
-          3.1390&deg;N 101.6869&deg;E
-        </div>
-      )}
+      {/* Pointer position — desktop only */}
+      {!isMobile && <div ref={coordsRef} className="type-fine absolute bottom-4 left-5 text-[var(--color-text-dim)] pointer-events-none" />}
     </div>
   );
 }

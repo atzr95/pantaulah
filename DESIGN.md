@@ -36,6 +36,7 @@ Use these instead of building a local copy.
 
 - `PillButton` — every selectable chip or tab in a row (categories, metrics, sub-tabs, days, layers).
 - `ScrollStrip` — every row of pills that can overflow. It fades the edge that hides more and keeps the selected pill in view.
+- `Icon` (`src/components/ui/icon.tsx`) — line icons in the text color, for HTML and SVG maps. No emoji.
 - `Dropdown` — every pick-one-from-a-list control. No native `<select>` or date pickers.
 - `SidePanel`, `PanelHeader`, `PeekHeader` (`src/components/ui/side-panel.tsx`) — the 400px desktop right panel, its "EYEBROW / CONTEXT + title" header, and the same header as the bottom-sheet peek row.
 - `ItemDialog` — details for an item opened from a map or list.

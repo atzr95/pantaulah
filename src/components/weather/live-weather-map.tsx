@@ -4,6 +4,8 @@ import { useState, useCallback, useEffect } from "react";
 import { type GeoPermissibleObjects } from "d3-geo";
 import type { Feature, Geometry } from "geojson";
 import type { CurrentWeather } from "@/lib/data/weather-types";
+import Icon from "@/components/ui/icon";
+import { wmoIcon } from "@/lib/ui/weather-icons";
 import ResponsiveMapLayout, { useMapProjections } from "@/components/map/responsive-map-layout";
 
 interface StateProperties {
@@ -13,17 +15,6 @@ interface StateProperties {
 interface AllStatesData {
   states: Record<string, { locationName: string; current: CurrentWeather }>;
   fetchedAt: string;
-}
-
-function getWmoIcon(code: number): string {
-  if (code === 0) return "\u2600\uFE0F";
-  if (code <= 3) return "\u26C5";
-  if (code <= 49) return "\u{1F32B}\uFE0F";
-  if (code <= 59) return "\u{1F326}\uFE0F";
-  if (code <= 69) return "\u{1F327}\uFE0F";
-  if (code <= 79) return "\u2744\uFE0F";
-  if (code <= 84) return "\u{1F326}\uFE0F";
-  return "\u{1F329}\uFE0F";
 }
 
 function getWmoLabel(code: number): string {
@@ -184,13 +175,7 @@ export default function LiveWeatherMap({
                 >
                   {c.temperature.toFixed(1)}°
                 </text>
-                <text
-                  x={lx} y={ly + 10} textAnchor="middle"
-                  fontSize={11} fill="var(--color-text-dim)"
-                  style={{ textShadow: "0 0 4px rgba(0,0,0,0.8)" }}
-                >
-                  {getWmoIcon(c.weatherCode)}
-                </text>
+                <Icon name={wmoIcon(c.weatherCode)} size={13} x={lx - 6.5} y={ly} stroke="var(--color-text)" />
               </g>
             );
           })}
@@ -230,8 +215,8 @@ export default function LiveWeatherMap({
             {stateData ? (
               <div className="space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-[var(--color-text-dim)]">
-                    {getWmoIcon(stateData.current.weatherCode)} {getWmoLabel(stateData.current.weatherCode)}
+                  <span className="flex items-center gap-1.5 text-[var(--color-text-dim)]">
+                    <Icon name={wmoIcon(stateData.current.weatherCode)} /> {getWmoLabel(stateData.current.weatherCode)}
                   </span>
                   <span className="font-bold text-sm" style={{ color: getTempColor(stateData.current.temperature) }}>
                     {stateData.current.temperature.toFixed(1)}°C
@@ -280,10 +265,6 @@ export default function LiveWeatherMap({
         </div>
       </div>
 
-      {/* Coordinates — desktop */}
-      <div className="absolute top-4 left-4 text-xs tracking-wider hidden lg:block" style={{ color: "var(--color-text-muted)" }}>
-        3.1390&deg;N 101.6869&deg;E
-      </div>
 
       {/* Last updated */}
       {data && (

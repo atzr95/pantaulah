@@ -122,9 +122,9 @@ export function resolveLatestYear<T>(
   return { value: byYear[chosen], year: chosen };
 }
 
-/** Format a data-vintage year tag → "(2022)" */
-export function formatVintage(year: number): string {
-  return `(${year})`;
+/** Format a data-vintage year tag → "(2022)", or "(2026 YTD)" for a running total */
+export function formatVintage(year: number, partial = false): string {
+  return partial ? `(${year} YTD)` : `(${year})`;
 }
 
 /** Universal metric formatter — maps a metric key to its human-readable value with units */

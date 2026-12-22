@@ -19,6 +19,7 @@ import {
   formatVintage,
   resolveLatestYear,
 } from "@/lib/utils/format";
+import { changeBasis } from "@/lib/data/partial-year";
 import { MALAYSIA_STATES, getFlagSrc } from "@/lib/data/states";
 import { CATEGORY_METRICS, NATIONAL_ECONOMY_INDICATORS, getMetricValues, getTrendTone } from "@/lib/data/choropleth";
 
@@ -37,6 +38,7 @@ interface StateYearEntry {
   value: number;
   year: number;
   change?: number;
+  partial?: boolean;
 }
 
 /** Resolve a metric at the latest available year ≤ selected year (else its overall latest) */
@@ -106,15 +108,10 @@ function getSparkline(years: any, metric: string, currentYear: number): Sparklin
   const points: SparklinePoint[] = [];
   for (let y = currentYear - 7; y <= currentYear; y++) {
     const m = years?.[y]?.[metric] as StateYearEntry | undefined;
-    if (m) points.push({ year: y, value: m.value });
+    // A running total would draw a false drop at the end of the line
+    if (m && !m.partial) points.push({ year: y, value: m.value });
   }
   return points;
-}
-
-function getChangeSuffix(key: string): string {
-  if (key === "unemployment") return "QoQ";
-  if (key === "cpi") return "MoM";
-  return "YoY";
 }
 
 /** Metrics that are already rates/percentages — show change in pp, not % */
@@ -337,13 +334,13 @@ export function StateBriefContent({
               wide={i === cards.length - 1 && pairedCount % 2 === 1}
               label={config.label}
               value={formatMetricValue(config.key, m?.value)}
-              change={m?.change != null ? formatChange(m.change, getChangeSuffix(config.key), getChangeUnit(config.key)) : undefined}
+              change={m?.change != null ? formatChange(m.change, changeBasis(config.key, m.year, data.fetchedAt), getChangeUnit(config.key)) : undefined}
               tone={m?.change != null ? getTrendTone(config.key, config.colorHue, m.change) : undefined}
               isAlert={config.colorHue === "amber" && (m?.change ?? 0) > 5}
               sparklineData={spark}
               sparklineColor={config.colorHue === "amber" ? "rgba(255, 149, 0, 0.4)" : "rgba(var(--color-cyan-rgb), 0.4)"}
               description={config.description}
-              vintage={resolved ? formatVintage(resolved.year) : undefined}
+              vintage={resolved ? formatVintage(resolved.year, resolved.value.partial) : undefined}
               rank={selectedState && resolved ? getStateRank(data, config.key, resolved.year, selectedState) : undefined}
             />
           );
@@ -447,13 +444,13 @@ export function StateBriefContent({
                   wide={i === NATIONAL_ECONOMY_INDICATORS.length - 1 && i % 2 === 0}
                   label={ind.label}
                   value={formatMetricValue(ind.key, m?.value)}
-                  change={m?.change != null ? formatChange(m.change, ind.changeSuffix, getChangeUnit(ind.key)) : undefined}
+                  change={m?.change != null ? formatChange(m.change, changeBasis(ind.key, m.year, data.fetchedAt), getChangeUnit(ind.key)) : undefined}
                   tone={m?.change != null ? getTrendTone(ind.key, ind.colorHue, m.change) : undefined}
                   isAlert={ind.colorHue === "amber" && (m?.change ?? 0) > 5}
                   sparklineData={spark}
                   sparklineColor={ind.colorHue === "amber" ? "rgba(255, 149, 0, 0.4)" : "rgba(var(--color-cyan-rgb), 0.4)"}
                   description={ind.description}
-                  vintage={resolved ? formatVintage(resolved.year) : undefined}
+                  vintage={resolved ? formatVintage(resolved.year, resolved.value.partial) : undefined}
                 />
               );
             })}

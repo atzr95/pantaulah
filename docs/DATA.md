@@ -16,7 +16,7 @@ Government sources are used where available. Live third-party sources are listed
 | [USGS Earthquake Hazards Program](https://earthquake.usgs.gov/fdsnws/event/1/) | Regional seismic activity (M5.0+ within 3,000 km) | Event-driven |
 | [JPS InfoBanjir](https://publicinfobanjir.water.gov.my) | Flood alerts, river water levels | River-level observations |
 | [data.gov.my GTFS-RT](https://developer.data.gov.my/realtime-api/gtfs-realtime) | Public transit positions (bus & KTM) | Vehicle position updates |
-| [OpenStreetMap](https://www.openstreetmap.org) | Rail line routes (LRT, MRT, KTM, Monorail, ERL); detailed ~6 m version for the live map via `scripts/build-rail-detail.ts` | Static |
+| [OpenStreetMap](https://www.openstreetmap.org) | Rail line routes (LRT, MRT, KTM, Monorail, ERL, ECRL); detailed ~6 m version for the live map via `scripts/build-rail-detail.ts` | Static |
 | [FOSSGIS / OSRM](https://routing.openstreetmap.de/about.html) | Estimated bus paths using road direction and turn rules; dashed lines are not recorded travel. Uses car road rules, so bus-only access may differ. No joining line when routing fails. | New reports while following; requests come from the browser, never from each animation frame |
 | [Natural Earth](https://www.naturalearthdata.com) via world-atlas | Neighbouring land outlines around Malaysia (map context) | Static |
 | [OpenSky Network](https://opensky-network.org) / [adsb.lol](https://adsb.lol) | Flight tracking | Aircraft position updates |
@@ -133,7 +133,7 @@ npx tsx scripts/build-rail-detail.ts
 npx tsx scripts/build-population-hex.ts /path/to/kontur.gpkg
 ```
 
-The rail script fetches OpenStreetMap routes through Overpass. The population script reads a local Kontur GeoPackage; decompress the downloaded `.gpkg.gz` first. It uses `node:sqlite`; Node.js 24 is recommended for both scripts.
+The rail script fetches OpenStreetMap routes through Overpass. The ECRL line (Gombak–Kota Bharu) came from [Overture Maps](https://overturemaps.org) release 2026-12-16, which is built from OpenStreetMap; the script keeps it until OpenStreetMap tags the line as open. The population script reads a local Kontur GeoPackage; decompress the downloaded `.gpkg.gz` first. It uses `node:sqlite`; Node.js 24 is recommended for both scripts.
 
 Camera positions are stored in `src/lib/data/cctv-coords.json`, keyed by LLM camera name. Cameras without coordinates are omitted from the live map and logged in development.
 

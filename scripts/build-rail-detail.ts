@@ -5,6 +5,10 @@
  *
  * Run: npx tsx scripts/build-rail-detail.ts [path-to-overpass.json]
  * Output: src/lib/data/rail-detail.json  (FeatureCollection, property `kind`)
+ *
+ * ECRL has its own kind: it has no live feed, and KTM trains snap to "rail" only.
+ * OSM still tagged it as under construction in Dec 2026, so the query misses it;
+ * the stored line (Overture Maps 2026-12-16) is kept until OSM tags it as rail.
  */
 import { readFileSync, writeFileSync } from "fs";
 import { join } from "path";
@@ -53,8 +57,12 @@ for (const w of ways) {
   const raw: Pt[] = w.geometry.map((g) => [g.lon, g.lat]);
   const pts = simplify(raw, TOLERANCE_DEG).map(([x, y]): Pt => [+x.toFixed(5), +y.toFixed(5)]);
   before += raw.length; after += pts.length;
-  const kind = w.tags?.railway ?? "rail";
+  const kind = /\bECRL\b|East Coast Rail Link/i.test(w.tags?.name ?? "") ? "ecrl" : w.tags?.railway ?? "rail";
   byKind.set(kind, [...(byKind.get(kind) ?? []), pts]);
+}
+if (!byKind.has("ecrl")) {
+  const stored = JSON.parse(readFileSync(OUT, "utf8")).features.find((f: { properties: { kind: string } }) => f.properties.kind === "ecrl");
+  if (stored) byKind.set("ecrl", stored.geometry.coordinates);
 }
 const fc = {
   type: "FeatureCollection",
